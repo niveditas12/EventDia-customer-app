@@ -56,7 +56,7 @@ const SettingsScreen = ({ navigation }) => {
             </View>
 
             {/* Scrollable Content */}
-            <ScrollView 
+            <ScrollView
                 style={styles.scrollView}
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
@@ -134,31 +134,31 @@ const SettingsScreen = ({ navigation }) => {
                     />
                     <Divider />
                     <NavItem
-                        icon="document-text-outline"
+                        icon="lock-closed-outline"
                         label="User Data Privacy Policy"
                         onPress={() => navigation.navigate('UserDataPrivacyPolicy')}
                     />
                     <Divider />
- 
+
                     <NavItem
                         icon="call-outline"
                         label="Support"
                         onPress={openDialer}
                     />
                 </View>
-                
+
                 <Text style={[styles.sectionTitle, { color: "#DC2626" }]}>
                     Danger Zone
                 </Text>
 
-                <TouchableOpacity 
-                    style={styles.deleteBtn} 
+                <TouchableOpacity
+                    style={styles.deleteBtn}
                     onPress={() => setShowDelete(true)}
                 >
                     <Ionicons name="trash-outline" size={16} color="#DC2626" />
                     <Text style={styles.deleteText}>Delete Account</Text>
                 </TouchableOpacity>
-                
+
                 <View style={{ height: 30 }} /> {/* Extra bottom padding */}
             </ScrollView>
 
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#FFFFFF",
     },
-    
+
     /* Fixed Header */
     fixedHeader: {
         position: 'absolute',
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
         borderBottomWidth: 0,
         borderBottomColor: 'transparent',
     },
-    
+
     fixedHeaderShadow: {
         borderBottomWidth: 1,
         borderBottomColor: '#F3F4F6',
