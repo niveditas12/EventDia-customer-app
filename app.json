@@ -1,0 +1,78 @@
+{
+  "expo": {
+    "name": "Eventdia Customer App",
+    "slug": "eventdia-customer",
+    "version": "1.0.8",
+    "orientation": "default",
+    "icon": "./assets/images/main_icon.png",
+    "scheme": "eventdiaapp",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
+    "ios": {
+        "icon": "./assets/images/main_icon.png",
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ankur1234567890.EventDiaApp.customer",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to let you choose profile pictures.",
+        "NSCameraUsageDescription": "This app needs access to your camera to let you take photos for your profile."
+      }
+    },
+    "android": {
+      "versionCode": 7,
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/main_icon.png"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "package": "com.ankur1234567890.EventDiaApp.customer",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/main_icon.png"
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/main_icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ],
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "This app needs access to your photos to let you choose profile pictures.",
+          "cameraPermission": "This app needs access to your camera to let you take photos for your profile."
+        }
+      ],
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "4724940c-d2aa-4352-aef2-71603be4022a"
+      }
+    },
+    "owner": "ankur1234567890"
+  }
+}
