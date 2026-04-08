@@ -596,39 +596,44 @@ const SignupScreen = () => {
                         ) : null}
                     </View>
 
-                    {/* Terms Checkbox */}
-                    <TouchableOpacity
-                        style={styles.termsContainer}
-                        onPress={handleTermsToggle}
-                        activeOpacity={0.7}
-                        disabled={loading}
-                    >
-                        <View style={[
-                            styles.checkbox,
-                            formData.agreeTerms && styles.checkboxChecked
-                        ]}>
-                            {formData.agreeTerms ? (
-                                <Ionicons name="checkmark" size={16} color="#FFFFFF" />
-                            ) : null}
-                        </View>
-                        <Text style={styles.termsText}>
-                            By creating an account, you agree to our{' '}
-                            <Text
-                                style={styles.termsLink}
-                                onPress={() => navigation.navigate('TermsConditions')}
-                            >
-                                Terms of Service
+                 <TouchableOpacity
+                            style={styles.termsContainer}
+                            onPress={handleTermsToggle}
+                            activeOpacity={0.7}
+                            disabled={loading}
+                        >
+                            <View style={[
+                                styles.checkbox,
+                                formData.agreeTerms && styles.checkboxChecked
+                            ]}>
+                                {formData.agreeTerms ? (
+                                    <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                                ) : null}
+                            </View>
+                            <Text style={styles.termsText}>
+                                By creating an account, you agree to our User{' '}
+                                 <Text
+                                    style={styles.termsLink}
+                                    onPress={() => navigation.navigate('UserDataPrivacyPolicy')}
+                                >
+                                    User Data Privacy Policy,{' '}
+                                </Text>
+                                <Text
+                                    style={styles.termsLink}
+                                    onPress={() => navigation.navigate('TermsConditions')}
+                                >
+                                    Terms of Service
+                                </Text>
+                                {' '}and{' '}
+                                <Text
+                                    style={styles.termsLink}
+                                    onPress={() => navigation.navigate('PrivacyPolicy')}
+                                >
+                                    Privacy Policy
+                                </Text>
+                                . We collect your name, email, and phone number to create and manage your account and provide booking services.
                             </Text>
-                            {' '}and{' '}
-                            <Text
-                                style={styles.termsLink}
-                                onPress={() => navigation.navigate('PrivacyPolicy')}
-                            >
-                                Privacy Policy.{' '}
-                            </Text>
-                            We collect your name, email, and phone number to create and manage your account and provide booking services.
-                        </Text>
-                    </TouchableOpacity>
+                        </TouchableOpacity>
                 </View>
 
                 <TouchableOpacity

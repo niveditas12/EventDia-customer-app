@@ -14,7 +14,7 @@
       "fallbackToCacheTimeout": 0
     },
     "ios": {
-        "icon": "./assets/images/main_icon.png",
+      "icon": "./assets/images/main_icon.png",
       "supportsTablet": true,
       "bundleIdentifier": "com.ankur1234567890.EventDiaApp.customer",
       "infoPlist": {

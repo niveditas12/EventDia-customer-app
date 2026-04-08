@@ -143,12 +143,12 @@ const OnboardingScreen = ({ navigation }) => {
                     </TouchableOpacity>
 
                     <View style={styles.signInContainer}>
-                        <Text style={styles.accountText}>Already have an account?</Text>
+                        <Text style={styles.accountText}>Don’t have an account?</Text>
                         <TouchableOpacity
                             activeOpacity={0.8}
                             onPress={handleSignIn}
                         >
-                            <Text style={styles.signInText}> Sign In</Text>
+                            <Text style={styles.signInText}> Sign Up</Text>
                         </TouchableOpacity>
                     </View>
                 </View>

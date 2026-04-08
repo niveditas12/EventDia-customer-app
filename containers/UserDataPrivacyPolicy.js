@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View
+  ActivityIndicator,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import { getSettings } from '../apis/api';
 
@@ -104,13 +104,13 @@ const UserDataPrivacyPolicy = ({ navigation }) => {
             <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
               <Ionicons name="arrow-back" size={22} color="#111827" />
             </TouchableOpacity>
-            <Text style={styles.headerTitleCentered}>Privacy Policy</Text>
+            <Text style={styles.headerTitleCentered}>User Data Privacy Policy</Text>
             <View style={styles.placeholder} />
           </View>
         </View>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#4F46E5" />
-          <Text style={styles.loadingText}>Loading Privacy Policy...</Text>
+          {/* <Text style={styles.loadingText}>Loading Privacy Policy...</Text> */}
         </View>
       </View>
     );
@@ -152,7 +152,7 @@ const UserDataPrivacyPolicy = ({ navigation }) => {
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
             <Ionicons name="arrow-back" size={22} color="#111827" />
           </TouchableOpacity>
-          <Text style={styles.headerTitleCentered}>Privacy Policy</Text>
+          <Text style={styles.headerTitleCentered}>User Data Privacy Policy</Text>
           <View style={styles.placeholder} />
         </View>
       </View>
@@ -165,7 +165,7 @@ const UserDataPrivacyPolicy = ({ navigation }) => {
       >
         <View style={styles.infoCard}>
           <Ionicons name="shield-checkmark" size={28} color="#4F46E5" style={styles.infoIcon} />
-          <Text style={styles.infoTitle}>Privacy Policy</Text>
+          <Text style={styles.infoTitle}>User Data Privacy Policy</Text>
         </View>
 
         {privacyPolicies.map((item, index) => renderPolicyItem(item, index))}
@@ -187,25 +187,25 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: '#fff',
     zIndex: 100,
-    paddingTop: 60,
+    paddingTop: 80,
     paddingHorizontal: 16,
     paddingBottom: 12,
     borderBottomWidth: 0,
     borderBottomColor: 'transparent',
   },
   
-  fixedHeaderShadow: {
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
+  // fixedHeaderShadow: {
+  //   borderBottomWidth: 1,
+  //   borderBottomColor: '#F3F4F6',
+  //   shadowColor: "#000",
+  //   shadowOffset: {
+  //     width: 0,
+  //     height: 2,
+  //   },
+  //   shadowOpacity: 0.05,
+  //   shadowRadius: 3.84,
+  //   elevation: 5,
+  // },
 
   headerContent: {
     flexDirection: "row",

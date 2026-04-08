@@ -705,7 +705,7 @@ const styles = StyleSheet.create({
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: 50,
+    marginTop: 60,
     alignItems: "center",
   },
   sectionTitle: {
