@@ -454,7 +454,7 @@ const EventPlanningScreen = ({ navigation }) => {
                 <Text style={styles.inputLabel}>Title *</Text>
                 <TextInput
                   style={styles.textInput}
-                  placeholder="Enter To-do title"
+                  placeholder="Enter To-Do title"
                   placeholderTextColor="#9CA3AF"
                   value={newTodo.title}
                   onChangeText={(text) => setNewTodo(prev => ({ ...prev, title: text }))}

@@ -146,7 +146,7 @@ const SettingsScreen = ({ navigation }) => {
                         onPress={openDialer}
                     />
                 </View>
-
+{/* 
                 <Text style={[styles.sectionTitle, { color: "#DC2626" }]}>
                     Danger Zone
                 </Text>
@@ -157,7 +157,7 @@ const SettingsScreen = ({ navigation }) => {
                 >
                     <Ionicons name="trash-outline" size={16} color="#DC2626" />
                     <Text style={styles.deleteText}>Delete Account</Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
 
                 <View style={{ height: 30 }} /> {/* Extra bottom padding */}
             </ScrollView>
