@@ -282,7 +282,6 @@ const MyReviewsScreen = () => {
               </TouchableOpacity>
             </View>
 
-            {/* LISTING INFO IN MODAL */}
             {selectedReview?.Listing && (
               <View style={styles.modalListingInfo}>
                 <View style={styles.modalListingHeader}>
@@ -369,7 +368,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
   },
 
-  /* FIXED HEADER */
   fixedHeader: {
     position: 'absolute',
     top: 0,
@@ -419,13 +417,11 @@ const styles = StyleSheet.create({
     color: "#111827",
   },
 
-  /* SCROLLABLE CONTENT */
   scrollContent: {
     paddingTop: 140,
     paddingBottom: 20,
   },
 
-  /* LOADING */
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
@@ -438,7 +434,6 @@ const styles = StyleSheet.create({
     color: "#6B7280",
   },
 
-  /* EMPTY STATE */
   emptyContainer: {
     flex: 1,
     justifyContent: "center",
@@ -453,7 +448,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 
-  /* CARD */
   card: {
     backgroundColor: "#FFFFFF",
     marginHorizontal: 16,
@@ -464,9 +458,7 @@ const styles = StyleSheet.create({
     borderColor: "#F3F4F6",
   },
 
-  /* REVIEW SECTION */
   reviewSection: {
-    // Styles for the review section
   },
 
   topRow: {
@@ -533,7 +525,6 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
 
-  /* IMAGES STYLES */
   imagesContainer: {
     marginTop: 12,
     marginHorizontal: -14,
@@ -547,7 +538,6 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
 
-  /* EDIT BUTTON - Full Width */
   editBtn: {
     flexDirection: "row",
     gap: 8,
@@ -566,7 +556,6 @@ const styles = StyleSheet.create({
     color: "#4F46E5",
   },
 
-  /* MODAL STYLES */
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',

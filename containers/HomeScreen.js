@@ -484,7 +484,7 @@ const HomeScreen = () => {
             <Text style={styles.bannerTitle}>How It Works</Text>
             <TouchableOpacity
               style={styles.exploreButton}
-              onPress={() => Linking.openURL("https://staging.eventdia.in/how-it-work")}
+              onPress={() => Linking.openURL("https://eventdia.in/how-it-work")}
             >
               <Text style={styles.exploreButtonText}>Explore Now</Text>
             </TouchableOpacity>

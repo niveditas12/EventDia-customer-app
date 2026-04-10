@@ -293,16 +293,16 @@ const EnquiryDetailsScreen = ({ navigation, route }) => {
             )}
             <View style={{ flex: 1 }}>
               <Text style={styles.vendorName}>
-                {enquiry?.Listing?.title || "Vendor"}
+                {enquiry?.Listing?.title}
               </Text>
-              <Text style={styles.vendorCategory}>
+              {/* <Text style={styles.vendorCategory}>
                 Photography Services
-              </Text>
-              <View style={styles.ratingRow}>
+              </Text> */}
+              {/* <View style={styles.ratingRow}>
                 <Ionicons name="star" size={12} color="#FBBF24" />
                 <Text style={styles.ratingText}>4.5</Text>
                 <Text style={styles.metaText}>• 120 Reviews</Text>
-              </View>
+              </View> */}
             </View>
             <Ionicons name="chevron-forward" size={16} color="#9CA3AF" />
           </TouchableOpacity>
@@ -362,10 +362,10 @@ const EnquiryDetailsScreen = ({ navigation, route }) => {
             value={enquiry.full_name}
           />
           <InfoRow
-  icon="mail"
-  title="Email Address"
-  value={enquiry.userEmail || enquiry.email || userEmail }
-/>
+            icon="mail"
+            title="Email Address"
+            value={enquiry.userEmail || enquiry.email || userEmail}
+          />
           <InfoRow
             icon="call"
             title="Phone Number"

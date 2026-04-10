@@ -120,7 +120,6 @@ const PrivacyPolicy = ({ navigation }) => {
     return (
       <View style={styles.container}>
         <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
-        {/* Fixed Header for Loading */}
         <View style={[styles.fixedHeader, scrollY > 10 && styles.fixedHeaderShadow]}>
           <View style={styles.headerContent}>
             <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
@@ -142,7 +141,6 @@ const PrivacyPolicy = ({ navigation }) => {
     return (
       <View style={styles.container}>
         <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
-        {/* Fixed Header for Error */}
         <View style={[styles.fixedHeader, scrollY > 10 && styles.fixedHeaderShadow]}>
           <View style={styles.headerContent}>
             <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
@@ -170,7 +168,6 @@ const PrivacyPolicy = ({ navigation }) => {
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
       
-      {/* Fixed Header */}
       <View style={[styles.fixedHeader, scrollY > 10 && styles.fixedHeaderShadow]}>
         <View style={styles.headerContent}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
@@ -187,7 +184,6 @@ const PrivacyPolicy = ({ navigation }) => {
         scrollEventThrottle={16}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Header Info */}
         <View style={styles.infoCard}>
           <Ionicons name="shield-checkmark" size={28} color="#4F46E5" style={styles.infoIcon} />
           <Text style={styles.infoTitle}>Confidentiality & Privacy</Text>
@@ -205,7 +201,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#F9FAFB',
   },
   
-  /* Fixed Header Styles - NEW */
   fixedHeader: {
     position: 'absolute',
     top: 0,

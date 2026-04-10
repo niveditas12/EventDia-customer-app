@@ -8,7 +8,6 @@ import {
     View,
 } from "react-native";
 
-// Feature Component
 const Feature = ({ color, text }) => (
     <View style={styles.featureRow}>
         <Ionicons name="checkmark-circle" size={14} color={color} />
@@ -32,26 +31,22 @@ const PricingPackagesScreen = ({ navigation, route }) => {
         setScrollY(event.nativeEvent.contentOffset.y);
     };
 
-    // Function to get card style based on package type
     const getCardStyle = (packageType, index) => {
         if (packageType === "Premium") {
             return styles.premiumCard;
         }
-        // Alternate between basic and standard for non-premium packages
         if (index % 2 === 0) {
             return styles.basicCard;
         }
         return styles.standardCard;
     };
 
-    // Function to get price color based on package type
     const getPriceColor = (packageType) => {
         if (packageType === "Premium") return "#F97316";
         if (packageType === "Standard") return "#4F46E5";
         return "#111827";
     };
 
-    // Format amount to Indian currency
     const formatAmount = (amount) => {
         if (!amount) return "Price not available";
         return `₹${amount.toLocaleString('en-IN')}`;
@@ -59,7 +54,6 @@ const PricingPackagesScreen = ({ navigation, route }) => {
 
     return (
         <View style={styles.mainContainer}>
-            {/* Fixed Header */}
             <View style={[styles.fixedHeader, scrollY > 10 && styles.fixedHeaderShadow]}>
                 <View style={styles.headerContent}>
                     <TouchableOpacity onPress={handleBackPress} style={styles.backButton}>
@@ -76,9 +70,7 @@ const PricingPackagesScreen = ({ navigation, route }) => {
                 scrollEventThrottle={16}
                 contentContainerStyle={styles.scrollContent}
             >
-                {/* <Text style={styles.subTitle}>
-                    Choose the perfect package for your event
-                </Text> */}
+              
 
                 {packages && packages.length > 0 ? (
                     packages.map((pkg, index) => (
@@ -86,7 +78,6 @@ const PricingPackagesScreen = ({ navigation, route }) => {
                             key={pkg.id || index} 
                             style={[styles.card, getCardStyle(pkg.package_type, index)]}
                         >
-                            {/* Card Header with Title and Price */}
                             <View style={styles.cardHeader}>
                                 <View style={styles.titleContainer}>
                                     <Text style={styles.cardTitle}>{pkg.title}</Text>
@@ -106,7 +97,6 @@ const PricingPackagesScreen = ({ navigation, route }) => {
                                 </View>
                             </View>
 
-                            {/* Subtitle */}
                             <View style={styles.subtitleRow}>
                                 <Text style={styles.cardSubtitle}>
                                     {pkg.package_type === "Premium" ? "Complete coverage" : 
@@ -115,7 +105,6 @@ const PricingPackagesScreen = ({ navigation, route }) => {
                                 </Text>
                             </View>
 
-                            {/* Features List */}
                             <View style={styles.featuresContainer}>
                                 {pkg.features && pkg.features.map((feature, idx) => (
                                     <Feature 
@@ -147,7 +136,6 @@ const styles = StyleSheet.create({
         backgroundColor: "#fff",
     },
 
-    /* Fixed Header Styles */
     fixedHeader: {
         position: 'absolute',
         top: 0,

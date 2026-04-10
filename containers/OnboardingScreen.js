@@ -57,6 +57,10 @@ const OnboardingScreen = ({ navigation }) => {
         navigation.navigate("SignupScreen");
     };
 
+    const handleGuest = () => {
+    navigation.replace("HomeScreen"); 
+};
+
     const handleDotPress = (index) => {
         setCurrentIndex(index);
         flatListRef.current.scrollToIndex({
@@ -150,7 +154,9 @@ const OnboardingScreen = ({ navigation }) => {
                         >
                             <Text style={styles.signInText}> Sign Up</Text>
                         </TouchableOpacity>
+                     
                     </View>
+                    
                 </View>
             </View>
         </SafeAreaView>
@@ -171,20 +177,20 @@ const styles = StyleSheet.create({
         width: screenWidth,
         paddingHorizontal: 24,
         alignItems: "center",
-        paddingTop: 40, // Reduced top padding
+        paddingTop: 40, 
         paddingBottom: 180,
     },
 
     imageCard: {
         width: "100%",
-        height: 280, // Increased from 200 to 280
-        borderRadius: 25, // Added border radius to the card
+        height: 280,
+        borderRadius: 25, 
         justifyContent: "center",
         alignItems: "center",
-        overflow: "hidden", // Ensures image respects the border radius
-        marginBottom: 20, // Added spacing below image
-        elevation: 5, // Optional: adds shadow on Android
-        shadowColor: "#000", // Optional: adds shadow on iOS
+        overflow: "hidden", 
+        marginBottom: 20, 
+        elevation: 5, 
+        shadowColor: "#000", 
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
         shadowRadius: 5,
@@ -193,21 +199,21 @@ const styles = StyleSheet.create({
     image: {
         width: "100%",
         height: "100%",
-        borderRadius: 20, // Added border radius to the image itself
+        borderRadius: 20, 
     },
 
 
     header: {
         marginTop: 20,
-        marginBottom: 30, // Reduced from 40 to 30
+        marginBottom: 30, 
     },
 
     title: {
         fontSize: 18,
         fontWeight: "700",
         color: "#0D0D0D",
-        marginBottom: 4, // Reduced from 8 to 4
-                textAlign: "center",
+        marginBottom: 4, 
+        textAlign: "center",
 
     },
 
@@ -216,7 +222,7 @@ const styles = StyleSheet.create({
         color: "#6B6B6B",
         marginBottom: 0,
         textAlign: "center",
-        marginTop: 0 // Added to create space below subtitle
+        marginTop: 0 
     },
 
     dotsContainer: {
@@ -288,8 +294,12 @@ const styles = StyleSheet.create({
     signInText: {
         fontSize: 15,
         fontWeight: "600",
-        // textDecorationLine: "underline",
     },
+    guestText: {
+    fontSize: 13,
+    color: "#341a50",
+    fontWeight: "500",
+},
 });
 
 export default OnboardingScreen;
