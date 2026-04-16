@@ -349,13 +349,13 @@ const BookingDetailsScreen = () => {
                                 </Text>
                             )}
                             <View style={styles.ratingRow}>
-                                <Ionicons name="star" size={12} color="#FBBF24" />
-                                <Text style={styles.ratingText}>
+                                {/* <Ionicons name="star" size={12} color="#FBBF24" /> */}
+                                {/* <Text style={styles.ratingText}>
                                     {bookingData.review_summary?.average_rating || "0.0"}
-                                </Text>
-                                <Text style={styles.metaText}>
+                                </Text> */}
+                                {/* <Text style={styles.metaText}>
                                     • {bookingData.review_summary?.total_reviews || 0} Reviews
-                                </Text>
+                                </Text> */}
                             </View>
                         </View>
                     </View>

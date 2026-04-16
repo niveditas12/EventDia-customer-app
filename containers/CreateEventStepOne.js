@@ -55,6 +55,7 @@ const CreateEventStepOne = ({ navigation }) => {
   const [selectedTab, setSelectedTab] = useState('all');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [scrollY, setScrollY] = useState(0);
+  const [emailError, setEmailError] = useState('');
 
   // Modal states for dropdowns
   const [showBudgetModal, setShowBudgetModal] = useState(false);
@@ -78,20 +79,20 @@ const CreateEventStepOne = ({ navigation }) => {
     { value: "50000000+", label: "₹5 Crs+" },
   ];
 
-useEffect(() => {
-  const loadUserData = async () => {
-    const userData = await getUser();
-    if (userData) {
-      setFormData(prev => ({
-        ...prev,
-        contactName: userData.name || '',
-        contactEmail: userData.email || '',
-        contactPhone: userData.phone || ''
-      }));
-    }
-  };
-  loadUserData();
-}, []);
+  useEffect(() => {
+    const loadUserData = async () => {
+      const userData = await getUser();
+      if (userData) {
+        setFormData(prev => ({
+          ...prev,
+          contactName: userData.name || '',
+          contactEmail: userData.email || '',
+          contactPhone: userData.phone || ''
+        }));
+      }
+    };
+    loadUserData();
+  }, []);
 
   useEffect(() => {
     if (currentStep === 2) {
@@ -301,11 +302,11 @@ useEffect(() => {
         }
         break;
       case 1:
-  if (!formData.eventType || !formData.guestCount || !formData.budget || !formData.location) {
-    Alert.alert("Validation", "Please fill all required fields");
-    isValid = false;
-  }
-  break;
+        if (!formData.eventType || !formData.guestCount || !formData.budget || !formData.location) {
+          Alert.alert("Validation", "Please fill all required fields");
+          isValid = false;
+        }
+        break;
       case 2:
         if (selectedCategories.length === 0) {
           Alert.alert("Validation", "Please select at least one vendor category");
@@ -322,6 +323,9 @@ useEffect(() => {
         if (!formData.contactName || !formData.contactEmail || !formData.contactPhone) {
           Alert.alert("Validation", "Please fill all contact information");
           isValid = false;
+        } else if (formData.contactEmail && !validateEmail(formData.contactEmail)) {
+          Alert.alert("Validation", "Please enter a valid email address");
+          isValid = false;
         }
         break;
       default:
@@ -330,9 +334,22 @@ useEffect(() => {
     return isValid;
   };
 
+  const validateEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
   const handleInputChange = (name, value) => {
     setFormData(prev => ({ ...prev, [name]: value }));
+    if (name === 'contactEmail') {
+      if (value && !validateEmail(value)) {
+        setEmailError('Enter valid email');
+      } else {
+        setEmailError('');
+      }
+    }
   };
+
 
   const handleDateChange = (event, selectedDate) => {
     setShowPicker(false);
@@ -412,110 +429,112 @@ useEffect(() => {
     }
   };
 
-  const handleSubmit = async () => {
-    if (!validateStep(4)) {
-      return;
-    }
+const handleSubmit = async () => {
+  if (!validateStep(4)) {
+    return;
+  }
 
-    setIsSubmitting(true);
+  setIsSubmitting(true);
 
-    try {
-      // Prepare data for submission
-      const submissionData = {
-        user_type: formData.userType,
-        event_name: formData.eventName || '',
-        event_type: formData.eventType,
-        event_date: formData.eventDate.toISOString().split('T')[0],
-        guest_count: parseInt(formData.guestCount) || 0,
-        budget: formData.budget,
-        location: formData.location,
-        special_requirements: formData.specialRequirements || '',
-        vendor_categories: selectedCategories.map(cat =>
-          cat === 'other' ? 'other' : parseInt(cat)
-        ),
-        other_services_details: formData.otherServicesDetails || '',
-        // Send user IDs from selected vendors
-        preferred_vendors: selectedVendors
-          .map(v => {
-            const userId = parseInt(v.user?.id);
-            return Number.isInteger(userId) && userId > 0 ? userId : null;
-          })
-          .filter(id => id !== null),
-        contact_name: formData.contactName,
-        contact_email: formData.contactEmail,
-        contact_phone: formData.contactPhone,
-        contact_company: formData.contactCompany || ''
-      };
+  try {
+    // Find the location title from the ID
+    const selectedLocation = locations.find(l => l.id === formData.location);
+    
+    // Prepare data for submission
+    const submissionData = {
+      user_type: formData.userType,
+      event_name: formData.eventName || '',
+      event_type: formData.eventType,
+      event_date: formData.eventDate.toISOString().split('T')[0],
+      guest_count: parseInt(formData.guestCount) || 0,
+      budget: formData.budget,
+      location: selectedLocation?.title || formData.location, // Send title instead of ID
+      special_requirements: formData.specialRequirements || '',
+      vendor_categories: selectedCategories.map(cat =>
+        cat === 'other' ? 'other' : parseInt(cat)
+      ),
+      other_services_details: formData.otherServicesDetails || '',
+      // Send user IDs from selected vendors
+      preferred_vendors: selectedVendors
+        .map(v => {
+          const userId = parseInt(v.user?.id);
+          return Number.isInteger(userId) && userId > 0 ? userId : null;
+        })
+        .filter(id => id !== null),
+      contact_name: formData.contactName,
+      contact_email: formData.contactEmail,
+      contact_phone: formData.contactPhone,
+      contact_company: formData.contactCompany || ''
+    };
 
-      const response = await submitEventPlanning(submissionData);
+    const response = await submitEventPlanning(submissionData);
 
-      if (response.success === true || response.status === true || response.status === 200 || response.status === 201) {
-        Toast.show({
-          type: 'success',
-          text1: 'Success!',
-          text2: response.message || 'Thank you for your event planning request! We will contact you soon.'
-        });
-
-        setCurrentStep(0);
-        setFormData({
-          userType: '',
-          eventName: '',
-          eventType: '',
-          eventDate: new Date(),
-          guestCount: '',
-          budget: '',
-          location: '',
-          specialRequirements: '',
-          vendorCategories: [],
-          otherServicesDetails: '',
-          preferredVendors: [],
-          contactName: '',
-          contactEmail: '',
-          contactPhone: '',
-          contactCompany: ''
-        });
-        setSelectedCategories([]);
-        setSelectedVendors([]);
-
-        setTimeout(() => {
-          navigation.goBack();
-        }, 3000);
-      } else {
-        const errorMessage = response.message || response.error || 'Failed to submit event. Please try again.';
-        Toast.show({
-          type: 'error',
-          text1: 'Submission Failed',
-          text2: errorMessage
-        });
-        throw new Error(errorMessage);
-      }
-    } catch (error) {
-      console.error('Error submitting event:', {
-        error: error.message,
-        response: error.response?.data,
-        status: error.response?.status
+    if (response.success === true || response.status === true || response.status === 200 || response.status === 201) {
+      Toast.show({
+        type: 'success',
+        text1: 'Success!',
+        text2: response.message || 'Thank you for your event planning request! We will contact you soon.'
       });
 
-      let errorMessage = 'Sorry, there was an error submitting your event request. Please try again.';
+      setCurrentStep(0);
+      setFormData({
+        userType: '',
+        eventName: '',
+        eventType: '',
+        eventDate: new Date(),
+        guestCount: '',
+        budget: '',
+        location: '',
+        specialRequirements: '',
+        vendorCategories: [],
+        otherServicesDetails: '',
+        preferredVendors: [],
+        contactName: '',
+        contactEmail: '',
+        contactPhone: '',
+        contactCompany: ''
+      });
+      setSelectedCategories([]);
+      setSelectedVendors([]);
 
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.response?.data?.error) {
-        errorMessage = error.response.data.error;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-
+      setTimeout(() => {
+        navigation.goBack();
+      }, 3000);
+    } else {
+      const errorMessage = response.message || response.error || 'Failed to submit event. Please try again.';
       Toast.show({
         type: 'error',
         text1: 'Submission Failed',
         text2: errorMessage
       });
-    } finally {
-      setIsSubmitting(false);
+      throw new Error(errorMessage);
     }
-  };
+  } catch (error) {
+    console.error('Error submitting event:', {
+      error: error.message,
+      response: error.response?.data,
+      status: error.response?.status
+    });
 
+    let errorMessage = 'Sorry, there was an error submitting your event request. Please try again.';
+
+    if (error.response?.data?.message) {
+      errorMessage = error.response.data.message;
+    } else if (error.response?.data?.error) {
+      errorMessage = error.response.data.error;
+    } else if (error.message) {
+      errorMessage = error.message;
+    }
+
+    Toast.show({
+      type: 'error',
+      text1: 'Submission Failed',
+      text2: errorMessage
+    });
+  } finally {
+    setIsSubmitting(false);
+  }
+};
   const formatDate = (date) => {
     if (!date) return 'Select Date';
 
@@ -629,7 +648,7 @@ useEffect(() => {
           style={[styles.userTypeOption, formData.userType === 'event-planner' && styles.userTypeSelected]}
           onPress={() => handleInputChange('userType', 'event-planner')}
         >
-          <Ionicons name="calendar-sharp" size={32} color={formData.userType === 'event-planner' ? "#341a50" : "#666"} />              
+          <Ionicons name="calendar-sharp" size={32} color={formData.userType === 'event-planner' ? "#341a50" : "#666"} />
           <Text style={styles.userTypeTitle}>Event Planner</Text>
           <Text style={styles.userTypeDescription}>
             Professional event organisers seeking vendor partnerships.
@@ -638,131 +657,130 @@ useEffect(() => {
       </View>
     </View>
   );
-const renderEventDetailsStep = () => (
-  <View style={styles.stepContainer}>
-    <View style={styles.formGroup}>
-      <Text style={styles.label}>Event Type *</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter event type (e.g., Wedding, Birthday)"
-        value={formData.eventType}
-        onChangeText={(text) => handleInputChange('eventType', text)}
-      />
-    </View>
-    
-    <View style={styles.rowContainer}>
-      <View style={styles.halfWidth}>
-        <Text style={styles.label}>Event Date *</Text>
-        <TouchableOpacity
-          style={styles.inputWithIcon}
-          onPress={() => setShowPicker(true)}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="calendar-outline" size={20} color="#666" />
-          <Text style={styles.dateText}>
-            {formatDate(formData.eventDate)}
-          </Text>
-        </TouchableOpacity>
-
-        {showPicker && (
-          <DateTimePicker
-            value={formData.eventDate instanceof Date ? formData.eventDate : new Date()}
-            mode="date"
-            display="default"
-            onChange={handleDateChange}
-            minimumDate={new Date()}
-          />
-        )}
-      </View>
-
-      <View style={styles.halfWidth}>
-        <Text style={styles.label}>Number of Guests *</Text>
+  const renderEventDetailsStep = () => (
+    <View style={styles.stepContainer}>
+      <View style={styles.formGroup}>
+        <Text style={styles.label}>Event Type *</Text>
         <TextInput
           style={styles.input}
-          placeholder="e.g., 350"
-          keyboardType="numeric"
-          value={formData.guestCount}
-          onChangeText={(text) => handleInputChange('guestCount', text)}
+          placeholder="Enter event type (e.g., Wedding, Birthday)"
+          value={formData.eventType}
+          onChangeText={(text) => handleInputChange('eventType', text)}
         />
       </View>
-    </View>
 
-    <View style={styles.formGroup}>
-      <Text style={styles.label}>Budget Range *</Text>
-      <TouchableOpacity
-        style={styles.dropdown}
-        onPress={() => setShowBudgetModal(true)}
-      >
-        <Text style={formData.budget ? styles.dropdownText : styles.placeholderText}>
-          {budgetRanges.find(b => b.value === formData.budget)?.label || "Select Budget Range"}
-        </Text>
-        <Ionicons name="chevron-down" size={20} color="#666" />
-      </TouchableOpacity>
-    </View>
+      <View style={styles.rowContainer}>
+        <View style={styles.halfWidth}>
+          <Text style={styles.label}>Event Date *</Text>
+          <TouchableOpacity
+            style={styles.inputWithIcon}
+            onPress={() => setShowPicker(true)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="calendar-outline" size={20} color="#666" />
+            <Text style={styles.dateText}>
+              {formatDate(formData.eventDate)}
+            </Text>
+          </TouchableOpacity>
 
-    <View style={styles.formGroup}>
-      <Text style={styles.label}>Event Location *</Text>
-      <TouchableOpacity
-        style={styles.dropdown}
-        onPress={() => !loadingLocations && setShowLocationModal(true)}
-        disabled={loadingLocations}
-      >
-        {loadingLocations ? (
-          <Text style={styles.placeholderText}>Loading locations...</Text>
-        ) : (
-          <Text style={formData.location ? styles.dropdownText : styles.placeholderText}>
-            {locations.find(l => l.id === formData.location)?.title || "Select Location"}
+          {showPicker && (
+            <DateTimePicker
+              value={formData.eventDate instanceof Date ? formData.eventDate : new Date()}
+              mode="date"
+              display="default"
+              onChange={handleDateChange}
+              minimumDate={new Date()}
+            />
+          )}
+        </View>
+
+        <View style={styles.halfWidth}>
+          <Text style={styles.label}>Number of Guests *</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="e.g., 350"
+            keyboardType="numeric"
+            value={formData.guestCount}
+            onChangeText={(text) => handleInputChange('guestCount', text)}
+          />
+        </View>
+      </View>
+
+      <View style={styles.formGroup}>
+        <Text style={styles.label}>Budget Range *</Text>
+        <TouchableOpacity
+          style={styles.dropdown}
+          onPress={() => setShowBudgetModal(true)}
+        >
+          <Text style={formData.budget ? styles.dropdownText : styles.placeholderText}>
+            {budgetRanges.find(b => b.value === formData.budget)?.label || "Select Budget Range"}
           </Text>
-        )}
-        {loadingLocations ? (
-          <ActivityIndicator size="small" color="#666" />
-        ) : (
           <Ionicons name="chevron-down" size={20} color="#666" />
-        )}
-      </TouchableOpacity>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.formGroup}>
+        <Text style={styles.label}>Event Location *</Text>
+        <TouchableOpacity
+          style={styles.dropdown}
+          onPress={() => !loadingLocations && setShowLocationModal(true)}
+          disabled={loadingLocations}
+        >
+          {loadingLocations ? (
+            <Text style={styles.placeholderText}>Loading locations...</Text>
+          ) : (
+            <Text style={formData.location ? styles.dropdownText : styles.placeholderText}>
+              {locations.find(l => l.id === formData.location)?.title || "Select Location"}
+            </Text>
+          )}
+          {loadingLocations ? (
+            <ActivityIndicator size="small" color="#666" />
+          ) : (
+            <Ionicons name="chevron-down" size={20} color="#666" />
+          )}
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.formGroup}>
+        <Text style={styles.label}>Special Requirements</Text>
+        <TextInput
+          style={[styles.input, styles.textArea]}
+          placeholder="Any special requirements or preferences for your event"
+          multiline
+          numberOfLines={3}
+          value={formData.specialRequirements}
+          onChangeText={(text) => handleInputChange('specialRequirements', text)}
+        />
+      </View>
+
+      {showDatePicker && (
+        <DateTimePicker
+          value={formData.eventDate}
+          mode="date"
+          display="default"
+          onChange={handleDateChange}
+          minimumDate={new Date()}
+        />
+      )}
+
+      {renderDropdownModal(
+        "Select Budget Range",
+        budgetRanges,
+        formData.budget,
+        (value) => handleInputChange('budget', value),
+        showBudgetModal,
+        setShowBudgetModal
+      )}
+      {renderDropdownModal(
+        "Select Location",
+        locations.length > 0 ? locations : [{ id: 'empty', title: 'No locations available', value: '' }],
+        formData.location,  // This stores the location ID
+        (value) => handleInputChange('location', value),  // value is the location ID
+        showLocationModal,
+        setShowLocationModal
+      )}
     </View>
-
-    <View style={styles.formGroup}>
-      <Text style={styles.label}>Special Requirements</Text>
-      <TextInput
-        style={[styles.input, styles.textArea]}
-        placeholder="Any special requirements or preferences for your event"
-        multiline
-        numberOfLines={3}
-        value={formData.specialRequirements}
-        onChangeText={(text) => handleInputChange('specialRequirements', text)}
-      />
-    </View>
-
-    {showDatePicker && (
-      <DateTimePicker
-        value={formData.eventDate}
-        mode="date"
-        display="default"
-        onChange={handleDateChange}
-        minimumDate={new Date()}
-      />
-    )}
-
-    {renderDropdownModal(
-      "Select Budget Range",
-      budgetRanges,
-      formData.budget,
-      (value) => handleInputChange('budget', value),
-      showBudgetModal,
-      setShowBudgetModal
-    )}
-
-    {renderDropdownModal(
-      "Select Location",
-      locations.length > 0 ? locations : [{ id: 'empty', title: 'No locations available', value: '' }],
-      formData.location,
-      (value) => value && handleInputChange('location', value),
-      showLocationModal,
-      setShowLocationModal
-    )}
-  </View>
-);
+  );
   const renderVendorCategoriesStep = () => (
     <View style={styles.stepContainer}>
       <Text style={styles.stepSubtitle}>Choose all the services you require for your event</Text>
@@ -1018,145 +1036,146 @@ const renderEventDetailsStep = () => (
     );
   };
 
- const renderReviewStep = () => (
-  <View style={styles.stepContainer}>
-    <Text style={styles.stepSubtitle}>Please review your event details before submitting.</Text>
+  const renderReviewStep = () => (
+    <View style={styles.stepContainer}>
+      <Text style={styles.stepSubtitle}>Please review your event details before submitting.</Text>
 
-    {/* Event Information */}
-    <View style={styles.reviewSection}>
-      <Text style={styles.sectionTitle}>Event Information</Text>
+      {/* Event Information */}
+      <View style={styles.reviewSection}>
+        <Text style={styles.sectionTitle}>Event Information</Text>
 
-      <View style={styles.reviewGrid}>
-        <View style={styles.reviewCard}>
-          <Text style={styles.reviewLabel}>Event Type</Text>
-          <Text style={styles.reviewValue}>
-            {formData.eventType || '-'}
-          </Text>
+        <View style={styles.reviewGrid}>
+          <View style={styles.reviewCard}>
+            <Text style={styles.reviewLabel}>Event Type</Text>
+            <Text style={styles.reviewValue}>
+              {formData.eventType || '-'}
+            </Text>
+          </View>
+
+          <View style={styles.reviewCard}>
+            <Text style={styles.reviewLabel}>Event Date</Text>
+            <Text style={styles.reviewValue}>{formatDate(formData.eventDate)}</Text>
+          </View>
+
+          <View style={styles.reviewCard}>
+            <Text style={styles.reviewLabel}>Number of Guests</Text>
+            <Text style={styles.reviewValue}>{formData.guestCount || '-'}</Text>
+          </View>
+
+          <View style={styles.reviewCard}>
+            <Text style={styles.reviewLabel}>Budget Range</Text>
+            <Text style={styles.reviewValue}>
+              {budgetRanges.find(b => b.value === formData.budget)?.label || '-'}
+            </Text>
+          </View>
+
+          <View style={styles.reviewCard}>
+            <Text style={styles.reviewLabel}>Location</Text>
+            <Text style={styles.reviewValue}>
+              {locations.find(l => l.id === formData.location)?.title || '-'}
+            </Text>
+          </View>
         </View>
 
-        <View style={styles.reviewCard}>
-          <Text style={styles.reviewLabel}>Event Date</Text>
-          <Text style={styles.reviewValue}>{formatDate(formData.eventDate)}</Text>
-        </View>
+        {/* Special Requirements */}
+        {formData.specialRequirements && (
+          <View style={styles.reviewCardFull}>
+            <Text style={styles.reviewLabel}>Special Requirements</Text>
+            <Text style={styles.reviewValue}>{formData.specialRequirements}</Text>
+          </View>
+        )}
 
-        <View style={styles.reviewCard}>
-          <Text style={styles.reviewLabel}>Number of Guests</Text>
-          <Text style={styles.reviewValue}>{formData.guestCount || '-'}</Text>
-        </View>
+        {/* Vendor Categories */}
+        <Text style={styles.sectionTitle}>Vendor Categories</Text>
+        <View style={styles.chipsContainer}>
+          {selectedCategories.length > 0 ? (
+            selectedCategories.map(categoryId => {
+              if (categoryId === 'other') {
+                return (
+                  <View key="other" style={styles.chip}>
+                    <Text style={styles.chipText}>Other Services</Text>
+                  </View>
+                );
+              }
 
-        <View style={styles.reviewCard}>
-          <Text style={styles.reviewLabel}>Budget Range</Text>
-          <Text style={styles.reviewValue}>
-            {budgetRanges.find(b => b.value === formData.budget)?.label || '-'}
-          </Text>
-        </View>
-
-        <View style={styles.reviewCard}>
-          <Text style={styles.reviewLabel}>Location</Text>
-          <Text style={styles.reviewValue}>
-            {locations.find(l => l.id === formData.location)?.title || '-'}
-          </Text>
-        </View>
-      </View>
-
-      {/* Special Requirements */}
-      {formData.specialRequirements && (
-        <View style={styles.reviewCardFull}>
-          <Text style={styles.reviewLabel}>Special Requirements</Text>
-          <Text style={styles.reviewValue}>{formData.specialRequirements}</Text>
-        </View>
-      )}
-
-      {/* Vendor Categories */}
-      <Text style={styles.sectionTitle}>Vendor Categories</Text>
-      <View style={styles.chipsContainer}>
-        {selectedCategories.length > 0 ? (
-          selectedCategories.map(categoryId => {
-            if (categoryId === 'other') {
+              const category = categories.find(c => c.id === categoryId);
               return (
-                <View key="other" style={styles.chip}>
-                  <Text style={styles.chipText}>Other Services</Text>
+                <View key={categoryId} style={styles.chip}>
+                  <Text style={styles.chipText}>{category?.title || 'Unknown'}</Text>
                 </View>
               );
-            }
-
-            const category = categories.find(c => c.id === categoryId);
-            return (
-              <View key={categoryId} style={styles.chip}>
-                <Text style={styles.chipText}>{category?.title || 'Unknown'}</Text>
-              </View>
-            );
-          })
-        ) : (
-          <Text style={styles.emptyText}>No categories selected</Text>
-        )}
-      </View>
-
-      {/* Preferred Vendors */}
-      <Text style={styles.sectionTitle}>Preferred Vendors</Text>
-      <View style={styles.chipsContainer}>
-        {selectedVendors.length > 0 ? (
-          selectedVendors.map(vendor => (
-            <View key={vendor.user?.id || vendor.id} style={styles.chip}>
-              <Text style={styles.chipText}>{vendor.user?.name}</Text>
-            </View>
-          ))
-        ) : (
-          <Text style={styles.emptyText}>No vendors selected</Text>
-        )}
-      </View>
-    </View>
-
-    {/* Contact Information */}
-    <View style={styles.reviewSection}>
-      <Text style={styles.sectionTitle}>Contact Information</Text>
-
-      <View style={styles.formGroup}>
-        <Text style={styles.label}>Full Name *</Text>
-         <TextInput
-          style={styles.input}
-          placeholder="Enter your full name"
-          value={formData.contactName}
-          onChangeText={(text) => handleInputChange('contactName', text)}
-        />
-      </View>
-
-      <View style={styles.formGroup}>
-        <Text style={styles.label}>Email Address *</Text>
-         <TextInput
-          style={styles.input}
-          placeholder="Enter your email"
-          keyboardType="email-address"
-          value={formData.contactEmail}
-          onChangeText={(text) => handleInputChange('contactEmail', text)}
-        />
-      </View>
-
-      <View style={styles.row}>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.label}>Phone Number *</Text>
-           <TextInput
-            style={styles.input}
-            placeholder="Enter your phone number"
-            keyboardType="phone-pad"
-            value={formData.contactPhone}
-            onChangeText={(text) => handleInputChange('contactPhone', text)}
-          />
+            })
+          ) : (
+            <Text style={styles.emptyText}>No categories selected</Text>
+          )}
         </View>
 
-        <View style={[styles.formGroup, { flex: 1, marginLeft: 12 }]}>
-          <Text style={styles.label}>Company (Optional)</Text>
+        {/* Preferred Vendors */}
+        <Text style={styles.sectionTitle}>Preferred Vendors</Text>
+        <View style={styles.chipsContainer}>
+          {selectedVendors.length > 0 ? (
+            selectedVendors.map(vendor => (
+              <View key={vendor.user?.id || vendor.id} style={styles.chip}>
+                <Text style={styles.chipText}>{vendor.user?.name}</Text>
+              </View>
+            ))
+          ) : (
+            <Text style={styles.emptyText}>No vendors selected</Text>
+          )}
+        </View>
+      </View>
+
+      {/* Contact Information */}
+      <View style={styles.reviewSection}>
+        <Text style={styles.sectionTitle}>Contact Information</Text>
+
+        <View style={styles.formGroup}>
+          <Text style={styles.label}>Full Name *</Text>
           <TextInput
             style={styles.input}
-            placeholder="Your company name"
-            value={formData.contactCompany}
-            onChangeText={(text) => handleInputChange('contactCompany', text)}
+            placeholder="Enter your full name"
+            value={formData.contactName}
+            onChangeText={(text) => handleInputChange('contactName', text)}
           />
+        </View>
+
+        <View style={styles.formGroup}>
+          <Text style={styles.label}>Email Address *</Text>
+          <TextInput
+            style={[styles.input, emailError ? styles.inputError : null]}
+            placeholder="Enter your email"
+            keyboardType="email-address"
+            value={formData.contactEmail}
+            onChangeText={(text) => handleInputChange('contactEmail', text)}
+          />
+          {emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
+        </View>
+
+        <View style={styles.row}>
+          <View style={[styles.formGroup, { flex: 1 }]}>
+            <Text style={styles.label}>Phone Number *</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Enter your phone number"
+              keyboardType="phone-pad"
+              value={formData.contactPhone}
+              onChangeText={(text) => handleInputChange('contactPhone', text)}
+            />
+          </View>
+
+          <View style={[styles.formGroup, { flex: 1, marginLeft: 12 }]}>
+            <Text style={styles.label}>Company (Optional)</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Your company name"
+              value={formData.contactCompany}
+              onChangeText={(text) => handleInputChange('contactCompany', text)}
+            />
+          </View>
         </View>
       </View>
     </View>
-  </View>
-);
+  );
 
   const renderStep = () => {
     switch (currentStep) {
@@ -1220,11 +1239,11 @@ const renderEventDetailsStep = () => (
       >
         {/* Add padding to account for fixed header */}
         <View style={styles.headerSpacer} />
-        
+
         <View style={styles.contentContainer}>
           {renderStep()}
         </View>
-        
+
         {/* Bottom spacer for buttons */}
         <View style={styles.bottomSpacer} />
       </ScrollView>
@@ -1668,14 +1687,14 @@ const styles = StyleSheet.create({
     right: 8,
   },
   rowContainer: {
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  marginBottom: 16,
-  gap: 12,
-},
-halfWidth: {
-  flex: 1,
-},
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+    gap: 12,
+  },
+  halfWidth: {
+    flex: 1,
+  },
   // Review Section
   reviewSection: {
     marginBottom: 24,
