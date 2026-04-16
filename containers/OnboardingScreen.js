@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRef, useState } from "react";
 import {
     Dimensions,
@@ -57,10 +58,10 @@ const OnboardingScreen = ({ navigation }) => {
         navigation.navigate("SignupScreen");
     };
 
-    const handleGuest = () => {
-    navigation.replace("HomeScreen"); 
+  const handleGuest = async () => {
+    await AsyncStorage.setItem("userType", "guest");
+    navigation.replace("MainTabs"); 
 };
-
     const handleDotPress = (index) => {
         setCurrentIndex(index);
         flatListRef.current.scrollToIndex({
@@ -154,9 +155,14 @@ const OnboardingScreen = ({ navigation }) => {
                         >
                             <Text style={styles.signInText}> Sign Up</Text>
                         </TouchableOpacity>
-                     
+
                     </View>
-                    
+                    <TouchableOpacity
+                        activeOpacity={0.8}
+                        onPress={handleGuest}
+                    >
+                        <Text style={styles.guestText}>Continue as Guest</Text>
+                    </TouchableOpacity>
                 </View>
             </View>
         </SafeAreaView>
@@ -177,20 +183,20 @@ const styles = StyleSheet.create({
         width: screenWidth,
         paddingHorizontal: 24,
         alignItems: "center",
-        paddingTop: 40, 
+        paddingTop: 40,
         paddingBottom: 180,
     },
 
     imageCard: {
         width: "100%",
         height: 280,
-        borderRadius: 25, 
+        borderRadius: 25,
         justifyContent: "center",
         alignItems: "center",
-        overflow: "hidden", 
-        marginBottom: 20, 
-        elevation: 5, 
-        shadowColor: "#000", 
+        overflow: "hidden",
+        marginBottom: 20,
+        elevation: 5,
+        shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
         shadowRadius: 5,
@@ -199,20 +205,20 @@ const styles = StyleSheet.create({
     image: {
         width: "100%",
         height: "100%",
-        borderRadius: 20, 
+        borderRadius: 20,
     },
 
 
     header: {
         marginTop: 20,
-        marginBottom: 30, 
+        marginBottom: 30,
     },
 
     title: {
         fontSize: 18,
         fontWeight: "700",
         color: "#0D0D0D",
-        marginBottom: 4, 
+        marginBottom: 4,
         textAlign: "center",
 
     },
@@ -222,7 +228,7 @@ const styles = StyleSheet.create({
         color: "#6B6B6B",
         marginBottom: 0,
         textAlign: "center",
-        marginTop: 0 
+        marginTop: 0
     },
 
     dotsContainer: {
@@ -296,10 +302,10 @@ const styles = StyleSheet.create({
         fontWeight: "600",
     },
     guestText: {
-    fontSize: 13,
-    color: "#341a50",
-    fontWeight: "500",
-},
+        fontSize: 13,
+        color: "#341a50",
+        fontWeight: "500",
+    },
 });
 
 export default OnboardingScreen;

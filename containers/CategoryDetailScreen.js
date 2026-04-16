@@ -11,6 +11,8 @@ import {
     View
 } from "react-native";
 import { getVendorBySlug, toggleFavourite } from "../apis/api";
+import { getToken } from "../apis/storageService"; // Add this import
+import GuestAuthPopup from "../components/GuestAuthPopup";
 
 const { width } = Dimensions.get('window');
 
@@ -26,6 +28,7 @@ const CategoryDetailScreen = ({ route, navigation }) => {
     const [favoriteLoading, setFavoriteLoading] = useState(false);
     const [toastMessage, setToastMessage] = useState(null);
     const [toastType, setToastType] = useState('success');
+    const [guestPopupVisible, setGuestPopupVisible] = useState(false);
 
     // Fetch vendor details when component mounts or slug changes
     useEffect(() => {
@@ -39,6 +42,20 @@ const CategoryDetailScreen = ({ route, navigation }) => {
 
     const handleScroll = (event) => {
         setScrollY(event.nativeEvent.contentOffset.y);
+    };
+
+    const checkLoginBeforeAction = async (callback) => {
+        const token = await getToken();
+
+        if (!token) {
+            setGuestPopupVisible(true);
+            return false;
+        }
+
+        if (callback) {
+            callback();
+        }
+        return true;
     };
 
     const showToast = (message, type = 'success') => {
@@ -271,7 +288,7 @@ const CategoryDetailScreen = ({ route, navigation }) => {
                     <View style={styles.rightIcons}>
                         <TouchableOpacity
                             style={styles.iconBtn}
-                            onPress={handleToggleFavorite}
+                            onPress={() => checkLoginBeforeAction(handleToggleFavorite)}
                             disabled={favoriteLoading}
                         >
                             {favoriteLoading ? (
@@ -407,33 +424,31 @@ const CategoryDetailScreen = ({ route, navigation }) => {
                             label="Portfolio"
                             bgColor="#EEF2FF"
                             iconColor="#4F46E5"
-                            onPress={() =>
+                            onPress={() => checkLoginBeforeAction(() =>
                                 navigation.navigate("PortfolioGalleryScreen", {
                                     vendorName,
                                     vendorImage,
                                     galleryImages: vendor.gallery_images_url || []
                                 })
-                            }
-                        />
-                        <QuickCard
+                            )}
+                        /><QuickCard
                             icon="pricetags"
                             label="Packages"
                             bgColor="#FCE7F3"
                             iconColor="#DB2777"
-                            onPress={() =>
+                            onPress={() => checkLoginBeforeAction(() =>
                                 navigation.navigate("PricingPackagesScreen", {
                                     vendorName: vendorName,
                                     packages: vendor.packages || []
                                 })
-                            }
+                            )}
                         />
-
                         <QuickCard
                             icon="calendar"
                             label="Contact"
                             bgColor="#DCFCE7"
                             iconColor="#16A34A"
-                            onPress={handleSendEnquiry}
+                            onPress={() => checkLoginBeforeAction(handleSendEnquiry)}
                         />
                     </View>
 
@@ -484,7 +499,7 @@ const CategoryDetailScreen = ({ route, navigation }) => {
                     {/* SEND ENQUIRY BUTTON */}
                     <TouchableOpacity
                         style={styles.enquiryBtn}
-                        onPress={handleSendEnquiry}
+                        onPress={() => checkLoginBeforeAction(handleSendEnquiry)}
                     >
                         <Ionicons name="send" size={16} color="#fff" />
                         <Text style={styles.enquiryText}>Send Enquiry</Text>
@@ -494,6 +509,20 @@ const CategoryDetailScreen = ({ route, navigation }) => {
                     <View style={{ height: 20 }} />
                 </View>
             </ScrollView>
+            <GuestAuthPopup
+                visible={guestPopupVisible}
+                onClose={() => {
+                    setGuestPopupVisible(false);
+                }}
+                onLogin={() => {
+                    setGuestPopupVisible(false);
+                    navigation.navigate("LoginScreen");
+                }}
+                onSignup={() => {
+                    setGuestPopupVisible(false);
+                    navigation.navigate("SignupScreen");
+                }}
+            />
         </View>
     );
 };

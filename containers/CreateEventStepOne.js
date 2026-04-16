@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import Toast from 'react-native-toast-message';
 import { getCategories, getLocations, getMarketplaceListings, submitEventPlanning, } from "../apis/api";
+import { getUser } from "../apis/storageService";
 
 const CreateEventStepOne = ({ navigation }) => {
   const [currentStep, setCurrentStep] = useState(0);
@@ -77,6 +78,20 @@ const CreateEventStepOne = ({ navigation }) => {
     { value: "50000000+", label: "₹5 Crs+" },
   ];
 
+useEffect(() => {
+  const loadUserData = async () => {
+    const userData = await getUser();
+    if (userData) {
+      setFormData(prev => ({
+        ...prev,
+        contactName: userData.name || '',
+        contactEmail: userData.email || '',
+        contactPhone: userData.phone || ''
+      }));
+    }
+  };
+  loadUserData();
+}, []);
 
   useEffect(() => {
     if (currentStep === 2) {
@@ -86,6 +101,7 @@ const CreateEventStepOne = ({ navigation }) => {
       fetchAllVendors();
     }
   }, [currentStep]);
+
 
   const fetchLocations = async () => {
     try {
@@ -1097,7 +1113,7 @@ const renderEventDetailsStep = () => (
 
       <View style={styles.formGroup}>
         <Text style={styles.label}>Full Name *</Text>
-        <TextInput
+         <TextInput
           style={styles.input}
           placeholder="Enter your full name"
           value={formData.contactName}
@@ -1107,7 +1123,7 @@ const renderEventDetailsStep = () => (
 
       <View style={styles.formGroup}>
         <Text style={styles.label}>Email Address *</Text>
-        <TextInput
+         <TextInput
           style={styles.input}
           placeholder="Enter your email"
           keyboardType="email-address"
@@ -1119,7 +1135,7 @@ const renderEventDetailsStep = () => (
       <View style={styles.row}>
         <View style={[styles.formGroup, { flex: 1 }]}>
           <Text style={styles.label}>Phone Number *</Text>
-          <TextInput
+           <TextInput
             style={styles.input}
             placeholder="Enter your phone number"
             keyboardType="phone-pad"
@@ -1460,7 +1476,7 @@ const styles = StyleSheet.create({
   categoryImage: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    // borderRadius: 24,
     marginBottom: 8,
   },
   categoryIcon: {

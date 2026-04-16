@@ -16,7 +16,8 @@ import {
   View
 } from "react-native";
 import { getCategories, getMarketplaceListings, toggleFavourite } from "../apis/api";
-import { getToken } from "../apis/storageService";
+import { getToken, isGuestUser } from "../apis/storageService";
+import GuestAuthPopup from "../components/GuestAuthPopup";
 
 const CategoryIcon = ({
   imageUrl,
@@ -55,7 +56,6 @@ const CategoryIcon = ({
 const AllCategoriesPopup = ({ visible, onClose, navigation }) => {
   const [allCategories, setAllCategories] = useState([]);
   const [loading, setLoading] = useState(false);
-
   useEffect(() => {
     if (visible) {
       fetchAllCategories();
@@ -147,6 +147,8 @@ const AllCategoriesPopup = ({ visible, onClose, navigation }) => {
   );
 };
 
+
+
 // Custom Toast Component for top position
 const TopToast = ({ message, type = 'success' }) => {
   const [visible, setVisible] = useState(true);
@@ -187,6 +189,7 @@ const HomeScreen = () => {
   const [toastType, setToastType] = useState('success');
   const [scrollY, setScrollY] = useState(0);
   const [allCategories, setAllCategories] = useState([]);
+  const [guestPopupVisible, setGuestPopupVisible] = useState(false);
 
   useEffect(() => {
     fetchUserData();
@@ -270,6 +273,12 @@ const HomeScreen = () => {
   };
 
   const handleToggleFavorite = async (listingId) => {
+    const isGuest = await isGuestUser();
+
+    if (isGuest) {
+      setGuestPopupVisible(true);
+      return;
+    }
     try {
       if (favoritesLoading[listingId]) return;
 
@@ -315,6 +324,28 @@ const HomeScreen = () => {
     } finally {
       setFavoritesLoading(prev => ({ ...prev, [listingId]: false }));
     }
+  };
+
+  const handleCreateEventPress = async () => {
+    const isGuest = await isGuestUser();
+
+    if (isGuest) {
+      setGuestPopupVisible(true);
+      return;
+    }
+
+    navigation.navigate("CreateEventStepOne");
+  };
+
+  const handleNotificationPress = async () => {
+    const guest = await isGuestUser();
+
+    if (guest) {
+      setGuestPopupVisible(true);
+      return;
+    }
+
+    navigation.navigate("NotificationsAll");
   };
 
   const getCategoryStyle = (index) => {
@@ -385,7 +416,7 @@ const HomeScreen = () => {
             <Text style={styles.greeting}>
               {userLoading ? 'Loading...' : (
                 <>
-                  {getGreeting()}, {userData?.name || 'User'}!
+                  {getGreeting()}, {userData?.name || 'Guest'}!
                 </>
               )}
             </Text>
@@ -393,9 +424,13 @@ const HomeScreen = () => {
 
           <TouchableOpacity
             style={styles.notification}
-            onPress={() => navigation.navigate('NotificationsAll')}
+            onPress={handleNotificationPress}
           >
-            <Ionicons name="notifications-outline" size={22} color="#333" />
+            <Ionicons
+              name="notifications-outline"
+              size={22}
+              color="#333"
+            />
           </TouchableOpacity>
         </View>
 
@@ -533,7 +568,7 @@ const HomeScreen = () => {
                     <Text style={styles.ratingText}>
                       {listing.avgRating || '0.0'}
                     </Text>
-                    
+
                     <TouchableOpacity
                       onPress={() => handleToggleFavorite(listing.id)}
                       disabled={favoritesLoading[listing.id]}
@@ -558,7 +593,7 @@ const HomeScreen = () => {
           <Text style={styles.sectionTitle}>Plan Your Event</Text>
           <TouchableOpacity
             style={styles.createEventButton}
-            onPress={() => navigation.navigate("CreateEventStepOne")}
+            onPress={handleCreateEventPress}
           >
             <Ionicons name="add-circle-outline" size={16} color="#fff" />
             <Text style={styles.createEventText}>Create Event</Text>
@@ -624,6 +659,19 @@ const HomeScreen = () => {
         visible={showCategories}
         onClose={() => setShowCategories(false)}
         navigation={navigation}
+      />
+
+      <GuestAuthPopup
+        visible={guestPopupVisible}
+        onClose={() => setGuestPopupVisible(false)}
+        onLogin={() => {
+          setGuestPopupVisible(false);
+          navigation.navigate("LoginScreen");
+        }}
+        onSignup={() => {
+          setGuestPopupVisible(false);
+          navigation.navigate("SignupScreen");
+        }}
       />
     </View>
   );

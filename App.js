@@ -206,51 +206,46 @@ const App = () => {
           screenOptions={{
             headerShown: false,
             animation: "slide_from_right",
-            // Disable back gesture globally by default
             gestureEnabled: false,
           }}
         >
-          {/* Splash Screen */}
           <Stack.Screen 
             name="SplashScreen" 
             component={SplashScreen} 
           />
 
-          {/* Onboarding Screen */}
           <Stack.Screen 
             name="OnboardingScreen" 
             component={OnboardingScreen} 
           />
 
-          {/* Auth Flow - Enable gesture for auth screens if needed */}
           <Stack.Screen 
             name="LoginScreen" 
             component={LoginScreen}
             options={{
-              gestureEnabled: true, // Allow back gesture on login screen
+              gestureEnabled: true, 
             }}
           />
           <Stack.Screen 
             name="OtpScreen" 
             component={OtpScreen}
             options={{
-              gestureEnabled: true, // Allow back gesture on OTP screen
+              gestureEnabled: true, 
             }}
           />
           <Stack.Screen 
             name="SignupScreen" 
             component={SignupScreen}
             options={{
-              gestureEnabled: true, // Allow back gesture on signup screen
+              gestureEnabled: true, 
             }}
           />
 
-          {/* Main App Screens - ALL GESTURES DISABLED */}
           <Stack.Screen 
             name="MainTabs" 
             component={BottomTabNavigator}
             options={{
-              gestureEnabled: false, // Disable back gesture from home screen
+              gestureEnabled: false, 
             }}
           />
           
