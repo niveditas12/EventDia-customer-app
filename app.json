@@ -16,6 +16,7 @@
     "ios": {
       "icon": "./assets/images/main_icon.png",
       "supportsTablet": true,
+      "buildNumber": "7",
       "bundleIdentifier": "com.ankur1234567890.EventDiaApp.customer",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
